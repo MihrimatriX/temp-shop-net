@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PazarKapısı · temp-shop</title>
+<meta name="description" content="Next.js 16 ile yazılmış demo e-ticaret vitrini. Katalog, sepet, ödeme, kullanıcı hesabı ve yönetim paneli. backend-dotnet REST API'sine bağlanır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #f27a1a;
+    --orange-hover: #e06d12;
+    --orange-soft: #fff4ec;
+    --ink: #1a1a1a;
+    --muted: #666;
+    --faint: #999;
+    --bg: #f5f5f5;
+    --surface: #fff;
+    --border: #e6e6e6;
+    --topbar: #333;
+    --success: #0a9d3c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 Inter, system-ui, sans-serif;
+  }
+  a { color: var(--orange); }
+  code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .9em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+  .topbar { background: var(--topbar); color: #ddd; font-size: 13px; }
+  .topbar .wrap { display: flex; justify-content: space-between; gap: 12px; padding-block: 6px; flex-wrap: wrap; }
+  .topbar a { color: #fff; text-decoration: none; }
+
+  header.nav { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+  header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .logo { font-weight: 800; font-size: 22px; letter-spacing: -.02em; color: var(--ink); text-decoration: none; }
+  .logo span { color: var(--orange); }
+  header.nav nav { display: flex; gap: 20px; font-size: 14px; }
+  header.nav nav a { color: var(--muted); text-decoration: none; }
+  header.nav nav a:hover { color: var(--orange); }
+
+  .hero { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding-block: 64px; }
+  .eyebrow { display: inline-block; background: var(--orange-soft); color: var(--orange); font-weight: 600; font-size: 13px; padding: 4px 10px; border-radius: 4px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.03em; margin: 16px 0; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 34em; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-hover); }
+  .btn-ghost { border: 1px solid var(--border); color: var(--ink); background: var(--surface); }
+  .btn-ghost:hover { border-color: var(--orange); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+  /* Ürün kartı maketi */
+  .mock { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 13px; }
+  .card .img { aspect-ratio: 1; border-radius: 6px; background: linear-gradient(135deg, #ffe0cc, #fff4ec); margin-bottom: 8px; display: grid; place-items: center; font-size: 28px; }
+  .card .name { color: var(--muted); height: 2.8em; overflow: hidden; }
+  .card .old { color: var(--faint); text-decoration: line-through; font-size: 12px; }
+  .card .price { color: var(--orange); font-weight: 700; font-size: 15px; }
+  .card .stars { color: #f5a524; font-size: 12px; }
+  .badge { display: inline-block; background: var(--success); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; margin-bottom: 4px; }
+
+  section { padding-block: 64px; }
+  h2 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 40em; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+  .panel h3 { margin: 0 0 8px; font-size: 18px; }
+  .panel p { color: var(--muted); margin: 0 0 12px; font-size: 15px; }
+  .panel ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink); }
+  .panel li { margin: 4px 0; }
+  .panel .path { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--orange); }
+
+  .arch { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .diagram { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .arch p { color: var(--muted); }
+
+  .steps { counter-reset: s; display: grid; gap: 16px; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; position: relative; padding-left: 64px; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 20px; width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .step h3 { margin: 0 0 6px; font-size: 17px; }
+  .step p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+  pre { background: #1a1a1a; color: #eee; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin: 0; line-height: 1.5; }
+  pre .c { color: #888; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--orange-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .table-scroll { overflow-x: auto; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+
+  footer { background: var(--topbar); color: #bbb; font-size: 14px; padding-block: 28px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer a { color: #fff; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .arch { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    header.nav nav { display: none; }
+    .hero .wrap { padding-block: 40px; }
+    section { padding-block: 44px; }
+    .step { padding-left: 24px; padding-top: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <span>Demo proje. Gerçek satış yapılmaz.</span>
+    <a href="https://github.com/MihrimatriX/temp-shop-net">GitHub'da görüntüle</a>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#">Pazar<span>Kapısı</span></a>
+    <nav>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#mimari">Nasıl çalışır</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sayfalar">Sayfalar</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Next.js 16 · React 19 · Tailwind 4</span>
+      <h1>Pazar yeri tarzında bir e-ticaret vitrini</h1>
+      <p class="lead">
+        PazarKapısı, temp-shop projesinin ön yüzü. Katalogdan ödemeye kadar alışveriş akışı,
+        kullanıcı hesabı ve ayrı bir yönetim paneli var. Verileri
+        <a href="https://github.com/MihrimatriX/backend-dotnet">backend-dotnet</a>
+        REST API'sinden alıyor; kendi veritabanı yok.
+      </p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#kurulum">Yerelde çalıştır</a>
+        <a class="btn btn-ghost" href="https://github.com/MihrimatriX/temp-shop-net">Kaynak kod</a>
+      </div>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="card"><div class="img">🎧</div><span class="badge">Kargo bedava</span><div class="name">Kablosuz kulaklık, gürültü engelleme</div><div class="stars">★★★★☆ (128)</div><div class="old">1.899 TL</div><div class="price">1.449 TL</div></div>
+      <div class="card"><div class="img">👟</div><div class="name">Günlük spor ayakkabı</div><div class="stars">★★★★★ (342)</div><div class="old">&nbsp;</div><div class="price">899 TL</div></div>
+      <div class="card"><div class="img">☕</div><div class="name">Filtre kahve makinesi</div><div class="stars">★★★★☆ (57)</div><div class="old">2.250 TL</div><div class="price">1.799 TL</div></div>
+      <div class="card"><div class="img">🧴</div><span class="badge">Kampanya</span><div class="name">Nemlendirici krem 50 ml</div><div class="stars">★★★★☆ (89)</div><div class="old">&nbsp;</div><div class="price">249 TL</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="ozellikler">
+  <div class="wrap">
+    <h2>Neler var</h2>
+    <p class="sub">Uygulama üç bölüme ayrılıyor. Vitrin herkese açık, hesap sayfaları giriş ister, yönetim paneli ise yalnızca Admin rolündeki kullanıcılara açılır.</p>
+    <div class="grid3">
+      <div class="panel">
+        <h3>Vitrin</h3>
+        <p>Ana sayfada kampanyalar, öne çıkan ve indirimli ürünler listelenir. Ürünler kategori ve alt kategoriye göre gezilebilir.</p>
+        <ul>
+          <li>Ürün listesi ve detay sayfası</li>
+          <li>Kategori, alt kategori, kampanya sayfaları</li>
+          <li>Sepet ve adres/kart seçimli ödeme</li>
+          <li>Yardım ve SSS, iletişim formu</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Hesabım</h3>
+        <p>Giriş yapan kullanıcı siparişlerini takip eder, kayıtlı adres ve kartlarını yönetir.</p>
+        <ul>
+          <li>Siparişler, adresler, ödeme yöntemleri</li>
+          <li>Favoriler ve bildirimler</li>
+          <li>Ayarlar ve güvenlik</li>
+          <li>Destek talepleri</li>
+        </ul>
+        <span class="path">/account/*</span>
+      </div>
+      <div class="panel">
+        <h3>Yönetim paneli</h3>
+        <p>Mağazanın arka tarafı. Admin rolü backend'de <code>Auth:AdminEmails</code> ayarıyla verilir.</p>
+        <ul>
+          <li>Katalog ve kampanya yönetimi</li>
+          <li>Sipariş takibi</li>
+          <li>Yorum moderasyonu ve destek</li>
+          <li>Bildirimler ve sistem durumu</li>
+        </ul>
+        <span class="path">/admin/*</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mimari" style="background: var(--surface); border-block: 1px solid var(--border);">
+  <div class="wrap">
+    <h2>Nasıl çalışır</h2>
+    <p class="sub">Sayfaların bir kısmı sunucuda, bir kısmı tarayıcıda veri çeker. Bu yüzden API için iki ayrı adres ayarı var.</p>
+    <div class="arch">
+      <svg class="diagram" viewBox="0 0 480 300" role="img" aria-label="Tarayıcı ve Next.js sunucusu ayrı adreslerle aynı API'ye bağlanır">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f27a1a"/></marker></defs>
+        <g font-family="Inter, sans-serif" font-size="13">
+          <rect x="20" y="30" width="170" height="70" rx="8" fill="#fff4ec" stroke="#f27a1a"/>
+          <text x="105" y="60" text-anchor="middle" font-weight="700">Tarayıcı</text>
+          <text x="105" y="80" text-anchor="middle" fill="#666" font-size="11">sepet, giriş, hesap, admin</text>
+
+          <rect x="20" y="200" width="170" height="70" rx="8" fill="#fff4ec" stroke="#f27a1a"/>
+          <text x="105" y="230" text-anchor="middle" font-weight="700">Next.js sunucusu</text>
+          <text x="105" y="250" text-anchor="middle" fill="#666" font-size="11">ana sayfa, ürünler, kategoriler</text>
+
+          <rect x="300" y="115" width="160" height="70" rx="8" fill="#1a1a1a"/>
+          <text x="380" y="145" text-anchor="middle" fill="#fff" font-weight="700">backend-dotnet</text>
+          <text x="380" y="165" text-anchor="middle" fill="#bbb" font-size="11">:5000 · REST + JWT</text>
+
+          <path d="M190 65 C250 65 250 140 298 140" fill="none" stroke="#f27a1a" stroke-width="2" marker-end="url(#a)"/>
+          <path d="M190 235 C250 235 250 160 298 160" fill="none" stroke="#f27a1a" stroke-width="2" marker-end="url(#a)"/>
+          <text x="210" y="40" font-family="JetBrains Mono, monospace" font-size="11" fill="#1a1a1a">NEXT_PUBLIC_API_URL</text>
+          <text x="210" y="285" font-family="JetBrains Mono, monospace" font-size="11" fill="#1a1a1a">API_INTERNAL_URL</text>
+        </g>
+      </svg>
+      <div>
+        <p>
+          Ana sayfa, ürün listesi ve kategoriler sunucuda render edilir. Bu istekler
+          <code>API_INTERNAL_URL</code> adresine gider. Sepet, giriş ve hesap sayfaları ise API'yi
+          doğrudan tarayıcıdan çağırır ve <code>NEXT_PUBLIC_API_URL</code> kullanır.
+        </p>
+        <p>
+          Yerelde iki adres de <code>http://localhost:5000</code> olur ve ayar gerekmez. Docker'da
+          konteynerin içindeki <code>localhost</code> konteynerin kendisi olduğu için sunucu tarafı
+          istekler <code>host.docker.internal</code> üzerinden makineye çıkar.
+        </p>
+        <p>
+          Konteyner her açılışta <code>entrypoint.sh</code>, tarayıcının kullanacağı adresi
+          <code>public/runtime-config.js</code> dosyasına yazar. Adresi değiştirdikten sonra yeniden
+          build almak gerekmez; <code>docker compose up -d</code> yeterli.
+        </p>
+        <p>
+          Oturum JWT ile tutulur. Token tarayıcıda <code>localStorage</code> içinde
+          <code>temp-shop-token</code> anahtarında durur.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kurulum">
+  <div class="wrap">
+    <h2>Kurulum</h2>
+    <p class="sub">Önce backend'i, sonra vitrini çalıştırın. Node.js 20.9 veya üstü ya da Docker gerekir.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Backend'i ayağa kaldırın</h3>
+        <p>API <code>http://localhost:5000</code> adresinde açılır, Swagger <code>/swagger</code> altında. Demo kullanıcı hesapları (admin dahil) backend README'sinde.</p>
+<pre>git clone https://github.com/MihrimatriX/backend-dotnet.git
+cd backend-dotnet
+docker compose up --build -d
+docker exec dotnet-backend dotnet EcommerceBackend.dll seed-demo   <span class="c"># demo ürünler</span></pre>
+      </div>
+      <div class="step">
+        <h3>Vitrini çalıştırın</h3>
+        <p>Node.js ile:</p>
+<pre>git clone https://github.com/MihrimatriX/temp-shop-net.git
+cd temp-shop-net
+npm ci
+npm run dev</pre>
+        <p style="margin-top:12px">Ya da Docker ile: <code>docker compose up --build -d</code></p>
+      </div>
+      <div class="step">
+        <h3>Bağlantıyı kontrol edin</h3>
+        <p>
+          Vitrin <a href="http://localhost:3000">localhost:3000</a> adresinde açılır. API'ye ulaşılıp ulaşılmadığını
+          görmek için <a href="http://localhost:3000/dev/status">/dev/status</a> sayfası backend'in
+          <code>health</code> ve <code>hello</code> uçlarını çağırır.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sayfalar" style="padding-top:0">
+  <div class="wrap">
+    <h2>Sayfalar</h2>
+    <p class="sub">Tüm rotalar <code>src/app</code> altında, App Router ile.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Yol</th><th>İçerik</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Kampanyalar, öne çıkan ve indirimli ürünler</td></tr>
+          <tr><td><code>/products</code>, <code>/products/[id]</code></td><td>Katalog ve ürün detayı</td></tr>
+          <tr><td><code>/categories</code>, <code>/subcategories</code>, <code>/campaigns</code></td><td>Kategori ve kampanya sayfaları</td></tr>
+          <tr><td><code>/cart</code>, <code>/checkout</code></td><td>Sepet ve ödeme</td></tr>
+          <tr><td><code>/login</code>, <code>/register</code></td><td>Giriş ve kayıt</td></tr>
+          <tr><td><code>/account/*</code></td><td>Siparişler, adresler, ödeme yöntemleri, favoriler, bildirimler, ayarlar, güvenlik, destek</td></tr>
+          <tr><td><code>/admin/*</code></td><td>Katalog, siparişler, kampanyalar, yorumlar, destek, bildirimler, sistem (Admin rolü gerekir)</td></tr>
+          <tr><td><code>/help</code></td><td>Yardım ve SSS</td></tr>
+          <tr><td><code>/dev/status</code></td><td>API bağlantı testi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:48px">Kullanılan teknolojiler</h2>
+    <p class="sub">Çalışma zamanında yalnızca iki ek paket var: ikonlar için lucide-react, token çözmek için jwt-decode.</p>
+    <div class="stack">
+      <span class="chip">Next.js 16 (App Router, Turbopack)</span>
+      <span class="chip">React 19</span>
+      <span class="chip">TypeScript 5</span>
+      <span class="chip">Tailwind CSS 4</span>
+      <span class="chip">lucide-react</span>
+      <span class="chip">jwt-decode</span>
+      <span class="chip">Docker (standalone build)</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>PazarKapısı · temp-shop</span>
+    <span><a href="https://github.com/MihrimatriX/temp-shop-net">temp-shop-net</a> · <a href="https://github.com/MihrimatriX/backend-dotnet">backend-dotnet</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
