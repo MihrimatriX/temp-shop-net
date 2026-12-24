@@ -96,6 +96,10 @@ export default function SecurityPage() {
     }
   };
 
+  // API bu ayarı yalnızca 2FA açıkken kabul eder; önceden açık kalmışsa kapatılabilsin.
+  const twoFactorLocked =
+    !info?.twoFactorEnabled && !secSet?.twoFactorRequired;
+
   const logoutAll = async () => {
     if (!token) return;
     try {
@@ -222,6 +226,7 @@ export default function SecurityPage() {
                 <input
                   type="checkbox"
                   checked={secSet[key] as boolean}
+                  disabled={key === "twoFactorRequired" && twoFactorLocked}
                   onChange={(e) =>
                     setSecSet({ ...secSet, [key]: e.target.checked })
                   }
@@ -229,6 +234,12 @@ export default function SecurityPage() {
                 {label}
               </label>
             ))}
+            {twoFactorLocked && (
+              <p className="text-[var(--ts-ink-muted)]">
+                2FA&apos;yı zorunlu kılmak için önce iki adımlı doğrulama açık
+                olmalı.
+              </p>
+            )}
           </div>
           <div className="mt-4">
             <Label>Oturum süresi (dk)</Label>
